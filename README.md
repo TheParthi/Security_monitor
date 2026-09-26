@@ -53,8 +53,8 @@ A robust, production-grade Python framework for monitoring ERC-20 allowances and
 
 ## 📫 Contact
 
-I am a Senior Full-Stack Architect (10+ years exp) pivoting to AI Agent & Web3 Infrastructure.
 
-- **Discord**: guaguagua_59889
-- **Email**: lsnirvana@gmail.com
-- **DoraHacks BUIDL**: [View Project](https://dorahacks.io/buidl/40387)
+
+
+- **Email**: gunasekaranparthiban31@gmail.com
+
