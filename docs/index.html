@@ -20,7 +20,7 @@
       <label for="owner">Ethereum address</label>
       <div class="field"><input id="owner" name="owner" autocomplete="off" spellcheck="false" placeholder="0x…" aria-describedby="hint err"><button id="go">Check address</button></div>
       <p id="err" class="err" role="alert"></p>
-      <p id="hint" class="hint">Read-only: it never connects to your wallet. The address is sent to a public Ethereum node to look up its approvals. <button type="button" class="link" id="sample">Use the sample address</button></p>
+      <p id="hint" class="hint">Checking is read-only and needs no wallet. The address is sent to a public Ethereum node to look up its approvals. <button type="button" class="link" id="sample">Use the sample address</button></p>
       <details><summary>Also check another token or app</summary>
         <div class="extra">
           <div><label for="xtoken">Token contract</label><input id="xtoken" autocomplete="off" spellcheck="false" placeholder="0x…"></div>
@@ -32,8 +32,10 @@
 </header>
 <main class="wrap">
   <section aria-live="polite" id="summary" class="summary"></section>
+  <section id="tools" class="tools" hidden><button type="button" id="watch"></button><button type="button" id="csv">Download list</button><p id="note" role="status"></p></section>
   <section id="matrix" class="matrix" aria-hidden="true"></section>
   <section id="findings"></section>
+  <section class="watched"><h2>Wallets you watch</h2><p id="watchNote"></p><div id="watched"></div></section>
   <section class="notes">
     <div><h2>How each permission is rated</h2>
       <dl>
@@ -43,7 +45,7 @@
       </dl></div>
     <div><h2>What this does not cover</h2>
       <p>It checks <span id="nt">12</span> major tokens against <span id="ns">12</span> widely used apps on Ethereum mainnet. An approval to any other contract, or on another network, will not show up, so a clean result is not proof that a wallet is safe. A high rating describes the size of the permission, not a fault in the app.</p>
-      <p>To cancel an approval, connect your wallet to <a href="https://etherscan.io/tokenapprovalchecker">Etherscan’s approval checker</a>.</p></div>
+      <p>To cancel an approval, open this page in a browser with your wallet and press “Cancel approval”. Your wallet shows the request and charges a network fee. You can also use <a href="https://etherscan.io/tokenapprovalchecker">Etherscan’s approval checker</a>.</p></div>
     <div><h2>Run it from the command line</h2>
       <p>The Python version applies the same rules and can add a written explanation from a language model if you supply a key.</p>
       <pre tabindex="0"><code>python main.py --owner 0x… --scan</code></pre></div>

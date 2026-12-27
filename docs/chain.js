@@ -17,6 +17,16 @@ export function decodeAggregate(hex) {
     return { ok: num(t) === 1, data: h.slice((d + 32) * 2, (d + 32 + len) * 2) };
   });
 }
+/** approve(spender, 0): takes a permission away. It can never move tokens. */
+export const cancelData = spender => '0x095ea7b3' + addrArg(spender) + word(0);
+/** What changed between two scans. Each is a list of {key, token, app, allowance} with allowance as text. */
+export function changes(before, after) {
+  const old = new Map(before.map(f => [f.key, f])), now = new Map(after.map(f => [f.key, f]));
+  return {
+    opened: after.filter(f => !old.has(f.key)), closed: before.filter(f => !now.has(f.key)),
+    raised: after.filter(f => old.has(f.key) && BigInt(f.allowance) > BigInt(old.get(f.key).allowance)),
+  };
+}
 const UNLIMITED = 2n ** 95n;
 export function classify(allowance, balance) {
   if (allowance >= UNLIMITED) return { level: 'high', unlimited: true, why: 'Unlimited approval' };
