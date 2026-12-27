@@ -1,3 +1,7 @@
 
 # local secrets
 .env
+
+__pycache__/
+*.log
+.venv/

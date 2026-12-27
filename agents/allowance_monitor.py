@@ -42,6 +42,24 @@ ERC20_ABI = [
     }
 ]
 
+# Wallets write "unlimited" as 2**256-1, but some tokens (UNI, COMP) store it as
+# 2**96-1, so anything this large is treated as unlimited.
+UNLIMITED_THRESHOLD = 2 ** 95
+
+
+def classify_risk(allowance: int, balance: int) -> str:
+    """Rate one permission. docs/app.js uses the same rules."""
+    if allowance <= 0:
+        return "LOW"
+    if allowance >= UNLIMITED_THRESHOLD:
+        return "HIGH (Unlimited)"
+    if balance > 0 and allowance >= balance:
+        return "HIGH (Covers full balance)"
+    if balance == 0:
+        return "MEDIUM (Exposes future deposits)"
+    return "LOW"
+
+
 class AllowanceMonitorAgent:
     """
     Agent responsible for monitoring token approvals (allowances).
@@ -103,12 +121,7 @@ class AllowanceMonitorAgent:
             allowance_fmt = allowance_wei / (10 ** self.decimals)
             balance_fmt = balance_wei / (10 ** self.decimals) if balance_wei else 0
             
-            risk_level = "LOW"
-            if allowance_wei > 0:
-                if allowance_wei > balance_wei and balance_wei > 0:
-                     risk_level = "HIGH (Unlimited/Excessive)"
-                elif allowance_wei > (10000 * (10**self.decimals)):
-                     risk_level = "MEDIUM (Large Amount)"
+            risk_level = classify_risk(allowance_wei, balance_wei)
 
             logger.info(f"Checked Allowance: Owner={owner[:6]}... -> Spender={spender[:6]}... | Amount={allowance_fmt:.2f} {self.token_symbol} | Risk={risk_level}")
 

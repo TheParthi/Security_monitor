@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Security Monitor: who can spend your tokens?</title>
+<meta name="description" content="Paste an Ethereum address and see which apps still have permission to move its tokens. Reads live from the blockchain; no wallet connection.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' fill='%231733c9'/><rect x='4' y='4' width='3.5' height='3.5' fill='white'/><rect x='8.5' y='8.5' width='3.5' height='3.5' fill='%23ff6a5c'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap bar"><strong>Security Monitor</strong><a href="https://github.com/TheParthi/Security_monitor">Source on GitHub</a></div>
+  <div class="wrap intro">
+    <h1>Who can still spend your tokens?</h1>
+    <p>Every swap or deposit asks you to approve an app, and that approval usually stays open for good. Paste an Ethereum address to see which ones are still open.</p>
+    <form id="form" novalidate>
+      <label for="owner">Ethereum address</label>
+      <div class="field"><input id="owner" name="owner" autocomplete="off" spellcheck="false" placeholder="0x…" aria-describedby="hint err"><button id="go">Check address</button></div>
+      <p id="err" class="err" role="alert"></p>
+      <p id="hint" class="hint">Read-only: it never connects to your wallet. The address is sent to a public Ethereum node to look up its approvals. <button type="button" class="link" id="sample">Use the sample address</button></p>
+      <details><summary>Also check another token or app</summary>
+        <div class="extra">
+          <div><label for="xtoken">Token contract</label><input id="xtoken" autocomplete="off" spellcheck="false" placeholder="0x…"></div>
+          <div><label for="xspender">App contract</label><input id="xspender" autocomplete="off" spellcheck="false" placeholder="0x…"></div>
+        </div>
+      </details>
+    </form>
+  </div>
+</header>
+<main class="wrap">
+  <section aria-live="polite" id="summary" class="summary"></section>
+  <section id="matrix" class="matrix" aria-hidden="true"></section>
+  <section id="findings"></section>
+  <section class="notes">
+    <div><h2>How each permission is rated</h2>
+      <dl>
+        <dt class="high">High</dt><dd>The approval is unlimited, or it covers the whole balance. If the app is hacked, everything you hold in that token can go.</dd>
+        <dt class="medium">Medium</dt><dd>The approval is open but the balance is zero. The next deposit would be exposed.</dd>
+        <dt class="low">Low</dt><dd>The approval covers only part of the balance.</dd>
+      </dl></div>
+    <div><h2>What this does not cover</h2>
+      <p>It checks <span id="nt">12</span> major tokens against <span id="ns">12</span> widely used apps on Ethereum mainnet. An approval to any other contract, or on another network, will not show up, so a clean result is not proof that a wallet is safe. A high rating describes the size of the permission, not a fault in the app.</p>
+      <p>To cancel an approval, connect your wallet to <a href="https://etherscan.io/tokenapprovalchecker">Etherscan’s approval checker</a>.</p></div>
+    <div><h2>Run it from the command line</h2>
+      <p>The Python version applies the same rules and can add a written explanation from a language model if you supply a key.</p>
+      <pre tabindex="0"><code>python main.py --owner 0x… --scan</code></pre></div>
+  </section>
+</main>
+<footer class="wrap">Built by Parthiban Gunasekaran. MIT licence.</footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>

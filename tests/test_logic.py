@@ -6,7 +6,7 @@ import os
 # Add parent directory to path to import modules
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from agents.allowance_monitor import AllowanceMonitorAgent
+from agents.allowance_monitor import AllowanceMonitorAgent, classify_risk
 from core.blockchain import BlockchainClient
 
 class TestAllowanceLogic(unittest.TestCase):
@@ -107,6 +107,13 @@ class TestAllowanceLogic(unittest.TestCase):
 
         self.assertIn("HIGH", result['risk_level'])
         self.assertTrue(result['allowance_raw'] > balance_val)
+
+    def test_risk_rules(self):
+        self.assertIn("Unlimited", classify_risk(2**256 - 1, 0))
+        self.assertIn("Unlimited", classify_risk(2**96 - 1, 10))
+        self.assertIn("full balance", classify_risk(100, 100))
+        self.assertIn("MEDIUM", classify_risk(5, 0))
+        self.assertEqual("LOW", classify_risk(5, 100))
 
 if __name__ == '__main__':
     unittest.main()

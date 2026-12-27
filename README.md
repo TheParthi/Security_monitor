@@ -1,60 +1,43 @@
-# Blockchain Security Monitor Framework
+# Security Monitor
 
-A robust, production-grade Python framework for monitoring ERC-20 allowances and analyzing security risks using LLMs (DeepSeek/Gemini/OpenAI).
+**Live site: https://theparthi.github.io/Security_monitor/**
 
-## Features
+Shows which apps still have permission to spend an Ethereum wallet's tokens, and how risky each permission is. The site reads live data from the blockchain. It is read-only and never connects to a wallet.
 
-- **Allowance Monitoring**: Detects high-risk approvals (e.g., unlimited allowance).
-- **AI Risk Analysis**: Integrates with LLMs to provide natural language risk assessments and recommendations.
-- **Robust Architecture**: Automatic RPC retries, checksum address handling, and comprehensive logging.
-- **Production Ready**: Configurable via `.env`, type-safe settings, and modular agent design.
+## How a permission is rated
 
-## Quick Start (Out-of-the-Box)
+| Rating | Meaning |
+|---|---|
+| High | Unlimited, or covers the full balance |
+| Medium | Open, but the balance is zero, so the next deposit is exposed |
+| Low | Covers part of the balance |
 
-1. **Install Dependencies**
+A high rating describes the size of the permission, not a fault in the app. The scan covers the 12 tokens and 12 apps in `docs/registry.json`, on Ethereum mainnet only, so a clean result is not proof that a wallet is safe.
 
-   ```bash
-   pip install -r requirements.txt
-   ```
+## Run it from the command line
 
-2. **Configure Environment**
-   Copy `.env.example` to `.env` and set your API keys (optional for basic checks).
+```bash
+pip install -r requirements.txt
+cp .env.example .env
 
-   ```bash
-   cp .env.example .env
-   ```
+python main.py --owner <WALLET> --scan                # every listed token and app
+python main.py --owner <WALLET> --spender <CONTRACT>  # one permission
+python -m unittest tests.test_logic
+```
 
-   _Example `.env`:_
+To get a written explanation with the single check, set `ENABLE_AI_ANALYSIS=True` and an `LLM_API_KEY` in `.env` (any OpenAI-compatible service).
 
-   ```ini
-   RPC_URL=https://eth-mainnet.public.blastapi.io
-   ENABLE_AI_ANALYSIS=True
-   LLM_API_KEY=sk-your-key
-   LLM_MODEL=deepseek-chat
-   ```
+## Files
 
-3. **Run Security Scan**
-   Check a wallet's allowance for a specific spender:
-   ```bash
-   python main.py --owner <WALLET_ADDRESS> --spender <SPENDER_ADDRESS>
-   ```
+- `agents/allowance_monitor.py`: checks one permission and holds the risk rules
+- `agents/wallet_scanner.py`: checks a whole wallet in one call
+- `agents/ai_analyzer.py`: optional written explanation
+- `core/blockchain.py`: connection to the Ethereum node
+- `docs/`: the website
 
-## Directory Structure
+## Not built yet
 
-- `core/`: Blockchain client and base infrastructure.
-- `agents/`: specialized security agents (AllowanceMonitor, AIAnalyzer).
-- `config/`: Configuration management.
+- Other networks, such as Arbitrum and Base
+- Cancelling a permission from the tool
 
-## Roadmap
-
-- [ ] **Q2 2026**: Integration of Multi-chain Automated Scanning (Arbitrum, Base).
-- [ ] **Q3 2026**: Autonomous "Revoke-on-Risk" action trigger.
-- [ ] **Q4 2026**: Voice-activated security status reports via AI interface.
-
-## 📫 Contact
-
-
-
-
-- **Email**: gunasekaranparthiban31@gmail.com
-
+Built by Parthiban Gunasekaran. MIT licence.
